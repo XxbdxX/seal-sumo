@@ -59,18 +59,16 @@ for(const hz of [60,120,144,240]){
  for(const sameSide of [true,false]){
   const a=actor(4.55,1,1),b=actor(sameSide?4.55:-4.55,-1,-1)
   const rim=new RimBalance()
-  let events=0,warnings=0,tilt=0
+  let events=0,tilt=0
   for(let j=1;j<=hz*3;j++){
-   const {tip,chime}=rim.step(1/hz,a,b)
+   const tip=rim.step(1/hz,a,b)
    tilt=Math.max(tilt,Math.hypot(rim.x,rim.z))
-   if(chime)warnings++
    if(tip){
     events++
     assert(Math.abs(j/hz-TIP_SECONDS)<1.1/hz)
    }
   }
   assert.equal(events,1)
-  assert.equal(warnings,3)
   assert(tilt>.62)
   a.x=0
   for(let i=0;i<hz*4;i++)rim.step(1/hz,a,b)
@@ -83,18 +81,18 @@ for(const hz of [60,120,144,240]){
 const combo=new NoseCombo(),a=actor(-1,0,1),b=actor(1,0,-1)
 for(let n=1;n<=5;n++){
  combo.step(.42,2.4)
- assert.equal(combo.touch(a,b,1,0),n)
- assert.equal(combo.touch(a,b,1,0),0)
+ assert.equal(combo.touch(a,b,1,0),n===5)
+ assert.equal(combo.touch(a,b,1,0),false)
 }
 assert.equal(combo.count,0)
 combo.step(.3,2.4)
-assert.equal(combo.touch(a,b,1,0),0)
+assert.equal(combo.touch(a,b,1,0),false)
 combo.step(1.42,2.4)
-assert.equal(combo.touch(a,b,1,0),1)
+assert.equal(combo.touch(a,b,1,0),false)
 combo.step(1.7,2.4)
 assert.equal(combo.count,0)
 for(const o of [{face:0},{vx:0},{body:{busy:true,gap:0}},{body:{inFlight:true,gap:0}},{holding:true}]){
  combo.step(.5,2.34)
- assert.equal(combo.touch({...a,...o},b,1,0),0)
+ assert.equal(combo.touch({...a,...o},b,1,0),false)
 }
 console.log('PASS — shared rim pressure, opposite edges, recovery and five-contact heart')

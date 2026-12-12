@@ -79,18 +79,7 @@ dialog kbd{background:var(--ink);color:white}
 @media(max-aspect-ratio:1/1){.menu h1{top:12vh;width:min(84vw,69vh)}}
 @media(max-width:460px){.fighter,.fighter.right{padding:5px}.info{width:40vw}.meter{font-size:10px}}
 @media(max-height:480px){body:not(.menu) nav{top:10px}.menu h1{top:4vh;width:70vh}.choices{bottom:4vh}.hint{font-size:10px}footer{flex-direction:row}footer>div{font-size:9px}.play{font-size:min(4vw,4.1vh)}#end-sub{font-size:13px}}
-#ice-cue,#streak{position:absolute;pointer-events:none;display:flex;align-items:center;transform:translate(-50%,-50%)}
-#ice-cue{left:50%;top:18%;font-size:clamp(13px,1.9vh,21px);letter-spacing:.04em;white-space:nowrap;padding:.48em 1.1em .68em;overflow:hidden;background:#532336ed;box-shadow:0 3px 0 #3311268c,0 4px 10px #142d545c;border:2px solid #fff2cc;border-radius:2em}
-#ice-cue svg{width:1.38em;margin-right:.48em;transform:rotate(calc(var(--danger)*-16deg))}
-#ice-cue:after{content:"";background:linear-gradient(90deg,#ffdc58,#ff7151);height:4px;position:absolute;left:0;right:0;bottom:0;transform:scaleX(var(--danger));transform-origin:left}
-#ice-cue.urgent{background:#b72b30;box-shadow:0 0 17px #ffab52}
-#streak{gap:4px;filter:drop-shadow(0 2px 2px #21375766)}
-#streak svg{width:clamp(14px,2.5vmin,26px);fill:#18476a99;stroke:white;stroke-width:2.3;overflow:visible}
-#streak .lit{fill:#ff3773;animation:pulse .34s ease-out}
-@keyframes pulse{35%{transform:translateY(-26%) scale(1.52)}}
-.clean #ice-cue,.clean #streak{display:none}
 dialog{max-height:90vh;overflow-y:auto}
-@media(max-height:620px){#ice-cue{top:25%}}
 </style></head><body class="menu"><main>
 <canvas id="view" tabindex="0" aria-label="海豹相扑大战"></canvas>
 <nav>
@@ -153,8 +142,6 @@ dialog{max-height:90vh;overflow-y:auto}
 <p class="hint"><kbd>←</kbd><kbd>→</kbd> 选择模式　<kbd>空格</kbd> 开始对战</p>
 </div>
 </section>
-<div id="ice-cue" role="status" hidden><svg viewBox="0 0 28 25"><path fill="#ffdb56" d="M12 2Q14 -1 16 2L27 21Q28 24 25 24H3Q0 24 1 21Z"/><path stroke="#732632" stroke-linecap="round" stroke-width="3.2" d="M14 8v6m0 5v.2"/></svg>冰面倾斜，快回圈内！</div>
-<div id="streak" hidden aria-label="连续碰鼻"><svg viewBox="0 0 28 26"><path d="M14 24 C-10 9 5 -5 14 5 C23 -5 38 9 14 24Z"/></svg><svg viewBox="0 0 28 26"><path d="M14 24 C-10 9 5 -5 14 5 C23 -5 38 9 14 24Z"/></svg><svg viewBox="0 0 28 26"><path d="M14 24 C-10 9 5 -5 14 5 C23 -5 38 9 14 24Z"/></svg><svg viewBox="0 0 28 26"><path d="M14 24 C-10 9 5 -5 14 5 C23 -5 38 9 14 24Z"/></svg><svg viewBox="0 0 28 26"><path d="M14 24 C-10 9 5 -5 14 5 C23 -5 38 9 14 24Z"/></svg></div>
 <div id="banner" aria-live="polite"></div>
 <section id="end-screen" class="hide"><h2 id="end-title"></h2><div class="choices"><p id="end-sub"></p>
 <div class="modes"><button class="play" id="rematch-btn">再来一局</button><button class="play" id="end-mode">返回主菜单</button></div></div></section>
@@ -167,8 +154,6 @@ dialog{max-height:90vh;overflow-y:auto}
 <p><b>雪斑 1P</b>　<kbd>WASD</kbd> 移动　<kbd>F</kbd> 蹦砸　<kbd>G</kbd> 翻滚<br><b>焦糖斑 2P</b>　<kbd>方向键</kbd> 移动　<kbd>K</kbd> 蹦砸　<kbd>L</kbd> 翻滚</p>
 <p><b>蓄力蹦砸</b>　轻按小跳，长按再松开，向前跃起，落地震开对手。蓄力时更容易被撞飞。</p>
 <p><b>满气翻滚</b>　受撞越重，攒气越快。气槽也会缓慢回复。气满变金后，朝对手转身再按翻滚，一次耗尽。小心扑空！每局气量归零。</p>
-<p><b>当心翻冰</b>　两只海豹都留在金圈外，浮冰会越倾越斜。赶快退回圈内，否则一起滑下海！</p>
-<p><b>碰碰鼻尖</b>　面对面连续挤五下，看看会飘出什么。</p>
 <p>按 Esc 暂停或继续，按 H 隐藏界面。双人需共用键盘，2P 也可以用句号和斜杠键。</p>
 <button class="play">知道了</button></dialog>
 </main><script>/*GAME*/</script></body></html>

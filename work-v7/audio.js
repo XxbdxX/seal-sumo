@@ -50,19 +50,11 @@ export const sfx={
  empty(p){play("rub",.15,.7,0,p)},
  full(p){for(let i=0;i<3;i++)play("bell",.22,1.05+i*.26,i*.073,p)},
  burst(p){play("swoop",.67,.73,0,p);play("bell",.25,.66,.1,p)},
- kiss(n,pan){
-  const pitch=[1,1.125,1.25,1.5,2][n-1]
-  play('pop1',.37,pitch,0,pan)
-  play('bell',.12,pitch,.04,pan)
-  if(n===5){
-   play('swoop',.29,1.36,.06,pan)
-   for(let i=0;i<4;i++)play('bell',.16,1+i*.34,.11+i*.078,pan)
-  }
- },
- creak(stage){
-  play('rub',.42,.74-stage*.08)
-  play('tuck',.33,.68+stage*.11,.05)
-  play('bell',.12,.52+stage*.11,.06)
+ kiss(pan){
+  play('pop1',.37,2,0,pan)
+  play('bell',.12,2,.04,pan)
+  play('swoop',.29,1.36,.06,pan)
+  for(let i=0;i<4;i++)play('bell',.16,1+i*.34,.11+i*.078,pan)
  },
  crack(){
   play('snow',.58,.45)

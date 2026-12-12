@@ -1,4 +1,4 @@
-import {RimBalance,NoseCombo,KISS_GOAL} from './duo.mjs'
+import {RimBalance,NoseCombo} from './duo.mjs'
 import {heartBalloon} from './balloon'
 import {floeRadius,MAX_POWER,knockback,gainForHit} from './rules.mjs'
 import * as T from 'three'
@@ -26,12 +26,10 @@ const scene=new T.Scene()
 const cam=new T.PerspectiveCamera(31,1,.5,320)
 const U=world(scene)
 const balance=new RimBalance(),combo=new NoseCombo(),balloon=heartBalloon(scene)
-const cue=$('#ice-cue'),hearts=$('#streak'),projected=V()
-const SLIDE=.55
+const SLIDE=.29
+const GLIDE_SPEED=2.95
 function clearDuo(){
  balance.reset();combo.reset();balloon.clear()
- cue.hidden=hearts.hidden=true
- hearts.dataset.hits='0'
  canvas.dataset.balloon='false'
  for(const a of sparkles){a.parent.remove(a.sp);a.sp.material.dispose()}
  sparkles.length=0
@@ -358,7 +356,7 @@ class SealFighter {
    const edgeR=floeRadius(atan2(this.z,this.x))
    // Slippery glacial rim near cliff edge (tension rises as you approach the drop-off!)
    const rimSlip=smoothstep(edgeR-1.05,edgeR-.1,rNow)
-   const maxSpeed=this.holding?.24:2.62
+   const maxSpeed=this.holding?.24:GLIDE_SPEED
    const grip=!ground?.45:this.stun>0?1.78:mix(mag>.08?4.4:2.35,1.25,rimSlip)
    const traction=ground?clamp(1+.75*(this.body.press-.08),.84,1.24):1
    this.vx+=(ax*maxSpeed-this.vx)*(1-exp(-dt*grip*traction))
@@ -400,8 +398,8 @@ class SealFighter {
   const speed=hypot(this.vx,this.vz)
   if(ground&&!this.body.busy)this.step+=speed*dt*4.8
   if(ground&&!this.body.busy&&Math.floor(this.step/PI)!==lastStep&&speed>.4){
-   sfx.step(clamp(speed/2.6),lastStep,this.pan)
-   this.body.impulse(.55*clamp(speed/2.6))
+   sfx.step(clamp(speed/GLIDE_SPEED),lastStep,this.pan)
+   this.body.impulse(.55*clamp(speed/GLIDE_SPEED))
   }
 
   this.lv+=((-.032*(this.vx*cos(this.face)-this.vz*sin(this.face))-this.lean)*92-this.lv*8.5)*dt
@@ -418,6 +416,7 @@ class SealFighter {
    const wp=this.group.getWorldPosition(V())
    bigPlungeSplash(wp.x,wp.z)
    sfx.splash(this.pan)
+   if(opponent.out&&opponent.body.splashed)showBanner('双双落水！','平局 · 重新开打')
   }
   if(ev.takeoff){
    const j=this.body.jump
@@ -442,7 +441,7 @@ class SealFighter {
 
  draw(dt,opponent){
   const {press,drip,lagX,lagZ,angle,gather,landing,gap,scale}=this.body
-  const speed=clamp(hypot(this.vx,this.vz)/2.6),hop=clamp(gap*2.8)
+  const speed=clamp(hypot(this.vx,this.vz)/GLIDE_SPEED),hop=clamp(gap*2.8)
   const effort=this.body.pending?this.body.jump:clamp(this.q)
 
   this.U.wob.value=clamp(.36*drip+.012*sin(this.step)*speed+.008*sin(simTime*2.6+this.index*1.5),-.065,.065)
@@ -652,13 +651,12 @@ function startMatch(){
 function settleRound(){
  if((phase!=='fight'&&phase!=='tipping')||(!p1.out&&!p2.out))return
  combo.reset()
- slow=.43
  if(p1.out&&p2.out){
-  phase='roundEnd';phaseTimer=2.16
-  showBanner('双双落水！','平局 · 重新开打')
+  phase='roundEnd';phaseTimer=1.9
   roundNo--
   return
  }
+ slow=.43
  const winner=p1.out?p2:p1
  scores[winner.index]++
  syncScoreUI()
@@ -829,15 +827,13 @@ function resolveSlams(){
 
 // DUAL-SEAL SUMO COLLISION PHYSICS (Bouncy Belly Knockback + Roll Ramming!)
 // =========================================================================
-function kiss(n,x,z){
+function celebrateKiss(x,z){
  p1.kissed=p2.kissed=.39
  const pos=V(x,1.43,z)
- sfx.kiss(n,clamp(x/5,-.7,.7))
- if(n===KISS_GOAL){
-  balloon.release(U.floeRig.localToWorld(pos.clone()))
-  pop('heart',10,pos,2.18)
-  pop('star',6,pos,1.56)
- }else pop('heart',n>2?3:2,pos,.9)
+ sfx.kiss(clamp(x/5,-.7,.7))
+ balloon.release(U.floeRig.localToWorld(pos.clone()))
+ pop('heart',10,pos,2.18)
+ pop('star',6,pos,1.56)
 }
 
 function resolveSumoCollision(){
@@ -862,7 +858,7 @@ function resolveSumoCollision(){
  if(closing<=-.4)return
 
  // Heavy Sumo momentum exchange: rolling seal delivers huge knockback; charging seal is lighter on its feet!
- const kisses=combo.touch(p1,p2,nx,nz)
+ const surprise=combo.touch(p1,p2,nx,nz)
  const [impulse1,impulse2]=knockback(closing,p1.rollingActive,p2.rollingActive,p1.holding,p2.holding)
  const impactStrength=clamp((closing+(p1.rollingActive||p2.rollingActive?3.0:0))/5.8,.25,1.25)
  const incoming1=max(0,-p2.vx*nx-p2.vz*nz)
@@ -873,12 +869,12 @@ function resolveSumoCollision(){
  p2.takeImpact(nx,nz,impulse2,impactStrength,p2.rollingActive?0:.2+.95*(1-share1))
 
  const mx=(p1.x+p2.x)*.5,mz=(p1.z+p2.z)*.5
- if(kisses)kiss(kisses,mx,mz)
+ if(surprise)celebrateKiss(mx,mz)
  else pop('star',impactStrength>.6?6:3,V(mx,1.08,mz),1.15+impactStrength*.75,U.floeRig)
  dust(p1,5,.7+impactStrength*.4)
  dust(p2,5,.7+impactStrength*.4)
  bumpFloe(mx,mz,.22+impactStrength*.35,impactStrength>.7)
- if(!kisses)sfx.bump(impactStrength,clamp(mx/5.2,-.75,.75))
+ if(!surprise)sfx.bump(impactStrength,clamp(mx/5.2,-.75,.75))
 
  if(p1.rollingActive||p2.rollingActive){
   U.emitShock(mx,mz,1.65)
@@ -894,13 +890,7 @@ function resolveSumoCollision(){
 function smoothstep(a,b,x){const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}
 
 function updateBalance(dt){
- const {tip,chime}=balance.step(dt,p1,p2)
- if(chime){
-  sfx.creak(balance.warning)
-  floePhys.shake=max(floePhys.shake,.25+.09*balance.warning)
-  for(const f of fighters)U.pulseShore(f.x,f.z,.38+balance.load*.5)
- }
- if(!tip)return
+ if(!balance.step(dt,p1,p2))return
  phase='tipping';phaseTimer=SLIDE
  floePhys.shake=1
  sfx.crack()
@@ -1018,13 +1008,7 @@ function tick(dt){
 const eyeViewTmp=V(),camGoal=V(),lookGoal=V()
 function draw(dt){
  showcase+=((phase==='title'?1:0)-showcase)*(1-exp(-dt*5.6))
- U.cheer=phase==='roundEnd'||phase==='matchEnd'||balloon.active?1:max(floePhys.shake*.9,balance.load)
- U.risk.value=balance.load
- cue.hidden=balance.load<.17||phase!=='fight'||!balance.onRim
- if(!cue.hidden){
-  cue.style.setProperty('--danger',balance.load)
-  cue.classList.toggle('urgent',balance.warning>=3)
- }
+ U.cheer=phase==='roundEnd'||phase==='matchEnd'||balloon.active?1:floePhys.shake*.9
  U.ready.value.set(...fighters.map(f=>+(f.power>=MAX_POWER||f.body.busy)))
  U.floeRig.position.set(0,floePhys.heave,0)
  U.floeRig.rotation.set(floePhys.tx,0,floePhys.tz)
@@ -1079,7 +1063,7 @@ function draw(dt){
  const shakeX=floePhys.shake*sin(simTime*48)*.08
  const shakeY=floePhys.shake*cos(simTime*56)*.07
  const midX=(p1.x+p2.x)*.05
- const widen=phase==='tipping'||(phase==='roundEnd'&&p1.out&&p2.out)?1:balance.load
+ const widen=phase==='tipping'||(phase==='roundEnd'&&p1.out&&p2.out)?1:0
  wideShot+=(widen-wideShot)*(1-exp(-dt*6))
  camGoal.copy(baseFocus).addScaledVector(camOffset,1-menuZoom()*showcase+.119*wideShot)
  camGoal.y-=showcase*1.54
@@ -1102,18 +1086,6 @@ function draw(dt){
 
  balloon.update(dt,cam)
  if(canvas.dataset.balloon!==String(balloon.active))canvas.dataset.balloon=String(balloon.active)
- hearts.hidden=!combo.count||phase!=='fight'
- if(!hearts.hidden){
-  projected.set((p1.x+p2.x)/2,2.52,(p1.z+p2.z)/2)
-  projected.applyMatrix4(U.floeRig.matrixWorld).project(cam)
-  hearts.style.left=(projected.x+1)*50+'%'
-  hearts.style.top=max(15,(1-projected.y)*50)+'%'
-  hearts.style.opacity=clamp(combo.time*3)
-  if(+hearts.dataset.hits!==combo.count){
-   hearts.dataset.hits=combo.count
-   Array.from(hearts.children).forEach((el,i)=>el.classList.toggle('lit',i<combo.count))
-  }
- }
  // Eye occlusion + dual-seal shadow uniforms in floe-local space
  U.floeRig.updateMatrixWorld(true)
  const invFloe=floeFrame.floeInvMatrix.value

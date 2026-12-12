@@ -28,7 +28,7 @@ with sync_playwright() as pw:
             assert not errors,errors[:2]
         def snap(name):
             p.screenshot(path=str(shots/(name+".jpg")),quality=94)
-            print(name,p.evaluate("""[document.querySelector('#ice-cue').style.cssText,document.querySelector('#streak').dataset.hits,document.querySelector('#banner').innerText]"""))
+            print(name,p.evaluate("[meter1.value,meter2.value,document.querySelector('canvas').dataset.balloon,document.querySelector('#banner.show')?.innerText]"))
         def start():
             p.locator("#mode-2p").evaluate("b=>b.click()")
             frames(27)
@@ -38,15 +38,17 @@ with sync_playwright() as pw:
             for key in keys:p.keyboard.down(key)
         def stop(*keys):
             for key in keys:p.keyboard.up(key)
+        assert p.locator("#streak,#ice-cue").count()==0
+        help_text=p.locator("dialog").text_content()
+        assert not any(word in help_text for word in ["碰鼻","鼻尖","翻冰","倾斜","爱心"])
         start()
         move("d","ArrowLeft")
-        frames(47)
+        frames(40)
         snap("noses")
-        assert p.locator("#streak .lit").count()==4
         assert p.locator("canvas").get_attribute("data-balloon")=="false"
         for i in range(40):
             frames(1)
-            if p.locator("#streak").is_hidden():break
+            if p.locator("canvas").get_attribute("data-balloon")=="true":break
         frames(12)
         assert p.locator("canvas").get_attribute("data-balloon")=="true"
         snap("balloon")
@@ -58,33 +60,35 @@ with sync_playwright() as pw:
         home()
         start()
         move("s","ArrowDown")
-        frames(25)
+        frames(22)
         stop("s","ArrowDown")
-        frames(83)
+        frames(62)
         snap("lean")
-        assert p.locator("#ice-cue").is_visible()
-        frames(18)
-        snap("plunge")
-        frames(17)
+        assert p.locator("#banner.show").count()==0
+        for i in range(55):
+            frames(1)
+            if p.locator("#banner.show").count():break
+        print("Shared plunge after release",round((63+i)*.05,2),"s")
+        assert "双双落水" in p.locator("#banner").inner_text()
+        frames(4)
         snap("draw")
         assert p.locator(".win").count()==0
-        assert "双双落水" in p.locator("#banner").inner_text()
-        frames(52)
+        frames(44)
         assert "第 1 局" in p.locator("#round").inner_text()
         home()
         start()
         move("a","ArrowRight")
-        frames(15)
+        frames(13)
         stop("a","ArrowRight")
-        frames(44)
+        frames(33)
         snap("opposite")
-        assert p.locator("#ice-cue").is_visible()
+        assert p.locator("#banner.show").count()==0
         move("d")
-        frames(24)
+        frames(18)
         stop("d")
-        frames(26)
+        frames(47)
         snap("rescue")
-        assert p.locator("#ice-cue").is_hidden()
+        assert p.locator("#banner.show").count()==0
         assert p.locator(".win").count()==0
         print("PASS",errors)
     finally:

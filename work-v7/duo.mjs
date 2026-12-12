@@ -1,12 +1,12 @@
-// A little hysteresis prevents ordinary foot shuffles from cancelling the warning.
-export const TIP_SECONDS=2.65
-export const KISS_GOAL=5
+// A little hysteresis prevents ordinary foot shuffles from resetting the tilt.
+export const TIP_SECONDS=2.05
+const KISS_GOAL=5
 const {hypot,cos,sin,min,max,exp}=Math
 
 export class RimBalance {
  constructor(){this.reset()}
  reset(){
-  this.load=0;this.x=0;this.z=0;this.onRim=false;this.warning=0
+  this.load=0;this.x=0;this.z=0;this.onRim=false
  }
  step(dt,a,b){
   const ra=hypot(a.x,a.z),rb=hypot(b.x,b.z)
@@ -25,10 +25,7 @@ export class RimBalance {
    this.x+=(mx/max(.85,length)+ax*rock-this.x)*k
    this.z+=(mz/max(.85,length)+az*rock-this.z)*k
   }
-  const stage=this.load>=.79?3:this.load>=.54?2:this.load>=.19?1:0
-  const chime=stage>this.warning
-  this.warning=stage
-  return {chime,tip:before<1&&this.load===1}
+  return before<1&&this.load===1
  }
 }
 
@@ -46,18 +43,16 @@ export class NoseCombo {
   const facing=(f,x,z)=>!f.out&&!f.body.busy&&!f.rollingActive&&!f.holding&&
    !f.body.inFlight&&!f.body.pending&&f.body.gap<.10&&
    sin(f.face)*x+cos(f.face)*z>.81&&f.vx*x+f.vz*z>.13
-  if(!this.separated||this.rest)return 0
+  if(!this.separated||this.rest)return false
   this.separated=false
   if(!facing(a,nx,nz)||!facing(b,-nx,-nz)){
    this.time=this.count=0
-   return 0
+   return false
   }
-  const n=++this.count
   this.time=1.65
-  if(n===KISS_GOAL){
-   this.count=this.time=0
-   this.rest=1.35
-  }
-  return n
+  if(++this.count<KISS_GOAL)return false
+  this.count=this.time=0
+  this.rest=1.35
+  return true
  }
 }

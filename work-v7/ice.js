@@ -15,7 +15,7 @@ export function world(scene){
  let rippleHead=0,shockHead=0
 
  const U={
-  clock:{value:0},risk:{value:0},
+  clock:{value:0},
   sunDir:{value:SUN_DIR.clone()},
   waterY:{value:WATER_Y},
   scale:{value:new T.Vector2(1.0,1.0)},
@@ -120,7 +120,7 @@ export function world(scene){
      gl_Position=projectionMatrix*viewMatrix*wp;
     }`,
    fragmentShader:`
-    uniform float clock,waterY,risk;
+    uniform float clock,waterY;
     uniform vec3 sunDir,spots[2],tails[2],pads[4];
     uniform vec4 foots[2],shocks[${MAX_SHOCKS}];
     uniform vec2 pressures[2],scale,sws,aliveMask,charges,ready;
@@ -181,18 +181,6 @@ export function world(scene){
      snowCol*=1.-.15*smoothstep(.015,.055,rad-4.29)*(1.-smoothstep(.055,.095,rad-4.29));
      snowCol=mix(snowCol,vec3(1.3,.65,.12),wear*(innerGroove*.90+outerStraw*.78));
      snowCol=mix(snowCol,vec3(1.32,1.28,1.1),wear*(shikiri*.82+centerMark*.85));
-
-     if(risk>.01){
-      float blink=.76+.24*sin(clock*(7.+risk*5.));
-      float danger=smoothstep(4.23,4.62,rad)*smoothstep(.04,.96,risk);
-      vec3 ember=mix(vec3(1.4,.49,.052),vec3(1.18,.067,.015),risk);
-      snowCol=mix(snowCol,ember,danger*blink*.72);
-      snowCol+=ember*outerStraw*blink*risk;
-      // Hairline cracks spread inwards from the lip as the ice tips.
-      float branch=abs(sin(theta*12.+.76*noise(P*3.3)+.37*noise(P*13.)));
-      float crack=(1.-smoothstep(.015,.074,branch))*smoothstep(5.32-risk*1.7,5.34-risk*.9,rad);
-      snowCol=mix(snowCol,vec3(.02,.15,.28),crack*risk);
-     }
 
      // Crisp sparkling snow crystals
      vec2 spGrid=floor(P*28.);

@@ -1,0 +1,158 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>海豹相扑大战 · Seal Sumo</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+:root{--ink:#0b3155;--gold:#ffce40;--snow:#f6fdff;--blue:#12c6ff;--red:#ff7154;--rim:clamp(12px,2.6vmin,30px)}
+body{background:#175885;color:var(--snow);margin:0;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-weight:700}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none}
+button{cursor:pointer;color:inherit;font:inherit;border:0;padding:0;background:none;transition:transform .18s,filter .18s}
+button:hover{filter:brightness(1.09);transform:translateY(-3px) scale(1.025)}
+button:active{transform:translateY(2px) scale(.97)}
+button:focus-visible{outline:3px solid white;outline-offset:5px}
+[hidden],.hide,.menu header,.menu footer,.menu #home,.menu #photo,.over footer,.clean header,.clean footer,.clean nav button:not(#photo),.clean #banner{display:none!important}
+nav{position:absolute;right:var(--rim);top:var(--rim);display:flex;gap:9px;z-index:6}
+.round{display:grid;place-items:center;width:clamp(36px,5.6vmin,52px);aspect-ratio:1;border:2px solid #ffffffed;border-radius:50%;background:linear-gradient(165deg,#fff 20%,#e1f5ff);color:var(--ink);box-shadow:inset 0 -3px #b7dbee,0 3px 0 1.5px #123958,0 7px 14px #042b5d55}
+.round svg{width:58%;stroke:currentColor;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+#photo[aria-pressed=true]{opacity:.36}
+#photo:hover{opacity:1}
+#title-screen,#end-screen{position:absolute;inset:0;pointer-events:none;text-align:center;background:linear-gradient(#001f4936,transparent 26%,transparent 64%,#04224a85)}
+#title-screen button,#end-screen button{pointer-events:auto}
+h1{position:absolute;top:4vh;left:50%;margin:0;transform:translateX(-50%) rotate(-3deg);width:min(82vw,78vh);filter:drop-shadow(0 6px 0 #082c4e40) drop-shadow(0 10px 9px #09234859)}
+.logo{width:100%;display:block;overflow:visible}
+.logo text{stroke-linejoin:round;paint-order:stroke fill;font-weight:1000}
+.choices{position:absolute;bottom:5vh;width:100%;display:flex;align-items:center;flex-direction:column;gap:2.1vh}
+.modes{display:flex;gap:clamp(14px,2.8vh,30px);justify-content:center}
+.play{--high:#ffe880;--low:#ffad17;--depth:#e37816;display:flex;align-items:center;justify-content:center;gap:.55em;padding:0 1.1em;height:3.12em;min-width:10.1em;border:.16em solid #fff;border-radius:1.8em;background:linear-gradient(var(--high),var(--low));box-shadow:0 0 0 .15em var(--ink),0 .26em 0 .12em var(--ink),0 .68em .96em #04214655,inset 0 .16em #ffffff60,inset 0 -.23em var(--depth);color:#133251;font-size:clamp(15px,min(3vh,4vw),32px);font-weight:900;letter-spacing:.045em;text-shadow:0 1px #ffffff73;position:relative}
+.play:before{content:'';position:absolute;left:10%;top:10%;width:12%;height:7%;border-radius:100%;background:#fffb;transform:rotate(-10deg)}
+.play svg{width:1.42em;height:1.42em;fill:var(--ink)}
+#mode-ai{--high:#94f2ff;--low:#24c3ff;--depth:#1399df}
+.active:after{content:'';position:absolute;top:-.96em;left:calc(50% - .4em);border:.45em solid transparent;border-top:.54em solid white;filter:drop-shadow(0 3px 1px #0a3259);animation:bob 1.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-.22em)}}
+.hint,footer>div,#end-sub{color:white;background:#062546b8;border-radius:30px;padding:.52em 1.05em;font-size:clamp(12px,1.68vh,18px);letter-spacing:.045em;box-shadow:0 1px 0 #ffffff45;backdrop-filter:blur(8px)}
+.hint{margin:0;display:flex;align-items:center;gap:8px}
+kbd{display:inline-block;font:bold .94em -apple-system,BlinkMacSystemFont,sans-serif;background:white;color:var(--ink);padding:.13em .42em;border-radius:5px;box-shadow:0 2px #adcee3;letter-spacing:.05em}
+header{display:flex;position:absolute;top:var(--rim);left:50%;transform:translateX(-50%);align-items:center;gap:clamp(10px,1.6vw,28px);font-size:clamp(13px,2vh,21px)}
+.fighter{position:relative;display:flex;align-items:center;gap:.7em;--team:var(--blue);padding:.46em 1em .5em .46em;background:linear-gradient(#204f79,#102d50);border:2px solid #fff;border-radius:3em 1.25em 1.25em 3em;box-shadow:0 3px 0 #08264c,0 9px 15px #041a414d}
+.fighter.right{--team:var(--red);flex-direction:row-reverse;border-radius:1.25em 3em 3em 1.25em;padding:.46em .46em .5em 1em}
+.portrait{width:3.12em;height:3.12em;background:linear-gradient(var(--team),#fff4);border-radius:100%;border:2px solid var(--team)}
+.info{width:clamp(146px,15vw,245px)}
+.line{display:flex;align-items:center;justify-content:space-between;white-space:nowrap;gap:.4em}
+.dots{display:flex;gap:5px}
+.dots i{width:.82em;height:.82em;background:#06213f;border:1.5px solid #6087a6;border-radius:100%}
+i.win{background:#ffcc35;border-color:#fff0aa;box-shadow:0 0 9px #ffbc26}
+#round{white-space:nowrap;text-shadow:0 2px 4px #001c3c;font-size:1.14em;letter-spacing:.04em}
+.meter{display:flex;gap:.42em;align-items:center;margin-top:.32em;font-size:.79em;color:#fff;position:relative}
+.meter kbd{background:var(--team);font-size:1.1em;box-shadow:none;color:#082646}
+.track{background:#061e3b;box-shadow:0 1px 0 #5f859b;border-radius:10px;flex:1;overflow:hidden;height:.92em}
+.track b{display:block;height:100%;width:var(--power);background:linear-gradient(#fff8,transparent 65%),var(--team);border-radius:inherit;transition:width .16s ease-out}
+.meter em{font-style:normal;min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+.meter.full{color:#ffdf68}
+.meter.full kbd,.meter.full .track b{background:linear-gradient(#fff7a5,#ffbd1e);box-shadow:0 0 10px #ffad20}
+.full .track{animation:glow .72s ease-in-out alternate infinite}
+@keyframes glow{to{box-shadow:0 0 12px #ffbb16}}
+.flash .track{filter:brightness(1.75)}
+.denied:after{content:'受撞攒气中';position:absolute;right:0;top:calc(100% + 1em);background:#092946e6;color:#fff1a9;padding:.42em .94em;border-radius:12px}
+.charge{height:4px;margin-top:4px;border-radius:4px;overflow:hidden}
+.charge b{display:block;background:#ffe992;height:100%;transform-origin:left;transform:scaleX(0)}
+footer{position:absolute;inset:auto var(--rim) var(--rim);display:flex;justify-content:space-between;pointer-events:none}
+footer strong{color:#65e0ff;margin-right:.5em}
+footer #p2-hint strong{color:#ff9c85}
+#banner,#end-title{position:absolute;margin:0;left:50%;top:21%;text-align:center;transform:translateX(-50%);white-space:nowrap;pointer-events:none;font-size:clamp(26px,5.4vh,70px);font-weight:900;color:#fff;paint-order:stroke fill;-webkit-text-stroke:.136em var(--ink);filter:drop-shadow(0 .066em var(--ink)) drop-shadow(0 .08em .18em #0a275373)}
+#banner{opacity:0}
+#banner.show{opacity:1;animation:enter .23s ease-out}
+@keyframes enter{0%{transform:translateX(-50%) scale(.62)}70%{transform:translateX(-50%) scale(1.12)}}
+#banner span{display:block;color:#ffde64;font-size:.58em;-webkit-text-stroke:.16em var(--ink);paint-order:stroke fill;letter-spacing:.095em}
+#end-title{color:#ffe265;top:23%}
+#end-sub{font-size:1.2em;margin:0 0 3vh}
+#end-mode{--high:#ebfbff;--low:#a5e7ff;--depth:#69b2dd}
+dialog{color:var(--ink);border:3px solid #fff;border-radius:26px;background:linear-gradient(#fff,#e1f6ff);box-shadow:0 0 0 4px #0d3450,0 14px 50px #08264780;padding:24px;width:min(94vw,480px);font-size:15px;touch-action:pan-y}
+dialog *{touch-action:pan-y}
+dialog::backdrop{backdrop-filter:blur(6px);background:#06264880}
+dialog h2{text-align:center;margin:0}
+dialog p{line-height:1.65}
+dialog .play{margin:1.2em auto .4em;font-size:17px}
+dialog b{color:#0077a5}
+dialog kbd{background:var(--ink);color:white}
+@media(max-width:1120px),(max-aspect-ratio:3/2){body:not(.menu) nav{flex-direction:column}header{top:10px}.fighter{font-size:13px}.round{width:36px}}
+@media(max-width:700px),(max-height:480px){.portrait,#round{display:none}.fighter,.fighter.right{padding:5px 9px;border-radius:14px}.line{font-size:12px}.info{width:min(38vw,160px)}.dots i{width:8px;height:8px}.dots{gap:3px}.hint{font-size:11px}footer{flex-direction:column;align-items:center;gap:5px}footer>div{font-size:11px}.round{width:31px}body:not(.menu) nav{top:80px}.choices{bottom:6vh}.play{font-size:min(4vw,4.3vh)}.menu nav{gap:7px}h1{top:9vh}}
+@media(max-aspect-ratio:3/4){h1{top:14vh;width:90vw}.choices{bottom:12vh}.modes{gap:12px}.hint{flex-wrap:wrap;justify-content:center}.play{font-size:4vw}body:not(.menu) nav{flex-direction:row;top:90px}.menu nav{top:2vh}}
+@media(min-width:1121px) and (min-aspect-ratio:3/2){header{font-size:min(2vh,1.24vw,21px)}nav{gap:.62vw}.round{max-width:3.5vw}}
+@media(max-aspect-ratio:1/1){.menu h1{top:12vh;width:min(84vw,69vh)}}
+@media(max-width:460px){.fighter,.fighter.right{padding:5px}.info{width:40vw}.meter{font-size:10px}}
+@media(max-height:480px){body:not(.menu) nav{top:10px}.menu h1{top:4vh;width:70vh}.choices{bottom:4vh}.hint{font-size:10px}footer{flex-direction:row}footer>div{font-size:9px}.play{font-size:min(4vw,4.1vh)}#end-sub{font-size:13px}}
+</style></head><body class="menu"><main>
+<canvas id="view" tabindex="0" aria-label="海豹相扑大战"></canvas>
+<nav>
+<button id="home" class="round" title="返回主菜单" aria-label="返回主菜单"><svg viewBox="0 0 24 24"><path d="M2 11 12 3 22 11M5 9v12h5v-7h4v7h5V9"/></svg></button>
+  <button class="round" id="photo" aria-label="纯享模式 (H)" title="纯享模式 (H)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.4"/></svg></button>
+  <button class="round" id="audio" aria-label="音效开关" title="音效开关" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="wave" d="M16 8q3.6 4 0 8M19 5q6 7 0 14"/></svg></button>
+  <button class="round" id="help" aria-label="规则与按键" title="规则与按键"><svg viewBox="0 0 24 24"><path d="M7.5 8a4.6 4.6 0 1 1 7.6 3.3C13.4 12.7 12 12.6 12 15"/><circle cx="12" cy="19.6" r=".55" fill="currentColor"/></svg></button>
+</nav>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="seal" viewBox="0 0 60 60">
+ <path d="M4 37C4 10 20 8 30 8S56 11 56 37C56 57 4 57 4 37" fill="currentColor" stroke="#133455" stroke-width="2"/>
+ <g fill="#153152"><circle cx="18" cy="30" r="3.5"/><circle cx="42" cy="30" r="3.5"/><path d="M26 33Q30 30 34 33Q30 39 26 33"/></g>
+ <path d="M24 38Q27 41 30 36Q33 41 36 38" fill="none" stroke="#153152" stroke-width="1.7"/>
+ <g fill="white"><circle cx="17" cy="29" r="1.15"/><circle cx="41" cy="29" r="1.15"/></g>
+ <g fill="#ff927f"><ellipse cx="15" cy="37" rx="4" ry="2"/><ellipse cx="45" cy="37" rx="4" ry="2"/></g>
+ <g fill="#21384b" opacity=".24"><circle cx="24" cy="17" r="2.3"/><circle cx="31" cy="14" r="2"/><circle cx="37" cy="18" r="1.5"/></g>
+</symbol></defs></svg>
+<header>
+<div class="fighter ">
+ <svg class="portrait" style="color:#fff"><use href="#seal" width="100%" height="100%"/></svg>
+ <div class="info"><div class="line"><span id="p1-tag">雪斑 · 1P</span><div class="dots" id="p1-dots"><i></i><i></i><i></i></div></div>
+ <div id="meter1" class="meter"><kbd>G</kbd><div class="track"><b></b></div><em>0%</em></div>
+ <div id="p1-charge" class="charge"><b></b></div></div></div><div id="round"></div><div class="fighter right">
+ <svg class="portrait" style="color:#ffc589"><use href="#seal" width="100%" height="100%"/></svg>
+ <div class="info"><div class="line"><span id="p2-tag">焦糖斑 · 2P</span><div class="dots" id="p2-dots"><i></i><i></i><i></i></div></div>
+ <div id="meter2" class="meter"><kbd>L</kbd><div class="track"><b></b></div><em>0%</em></div>
+ <div id="p2-charge" class="charge"><b></b></div></div></div>
+</header>
+<section id="title-screen">
+<h1 aria-label="海豹相扑大战">
+<svg class="logo" viewBox="0 0 660 184" aria-hidden="true">
+<defs>
+<linearGradient id="snow" x2="0" y2="1"><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#8ddfff"/></linearGradient>
+<linearGradient id="honey" x2="0" y2="1"><stop stop-color="#fff692"/><stop offset="1" stop-color="#ff9708"/></linearGradient>
+<g id="title-text" font-size="94" text-anchor="middle">
+<text x="330" y="137" letter-spacing="5">海豹相扑大战</text>
+</g>
+<path id="spark" d="M0 -20 Q2 -2 16 0 Q2 3 0 20 Q-2 3 -16 0 Q-2 -3 0 -20" fill="#ffdc4c" stroke="#103357" stroke-width="4"/>
+</defs>
+<g font-size="94" text-anchor="middle" transform="rotate(1 330 100)">
+<use href="#title-text" y="7" stroke="#0a294d" stroke-width="21"/>
+<use href="#title-text" stroke="#153b60" stroke-width="20"/>
+<use href="#title-text" stroke="#135480" stroke-width="10" y="4"/>
+<text x="231" y="137" fill="url(#snow)" stroke="url(#snow)" stroke-width="2.5" letter-spacing="5">海豹相扑</text>
+<text x="528" y="137" fill="url(#honey)" stroke="url(#honey)" stroke-width="2.5" letter-spacing="5">大战</text>
+</g>
+<g transform="translate(329 24)">
+<path d="M-125 12Q-112 8 -105 -8Q0 -29 105 -8Q112 8 125 12Q0 -2 -125 12" fill="#153b60" stroke="#153b60" stroke-width="8" stroke-linejoin="round"/>
+<text y="10" text-anchor="middle" font-family="Arial Rounded MT Bold,Arial,sans-serif" font-size="29" letter-spacing="3" fill="white" stroke="#153b60" stroke-width="11">SEAL <tspan fill="#ffdb47">SUMO</tspan></text>
+</g>
+<use href="#spark" x="43" y="38"/><use href="#spark" x="614" y="32"/>
+<g fill="white"><circle cx="72" cy="16" r="6"/><circle cx="9" cy="64" r="5"/><circle cx="645" cy="58" r="6"/><circle cx="575" cy="12" r="5"/></g>
+</svg>
+</h1>
+<div class="choices">
+<div class="modes">
+<button class="play active" id="mode-2p"><svg viewBox="0 0 32 28"><circle cx="10" cy="8" r="5.5"/><circle cx="23" cy="9" r="4.7"/><path d="M.5 24q0-9 9.5-9t9.5 9v2H.5zM18 16q13-3 13 9h-9q0-6-4-9"/></svg>双人对战</button>
+<button class="play" id="mode-ai"><svg viewBox="0 0 32 32"><path d="M15 3h2v6h-2zM1 14h30v9H1z"/><rect x="4" y="8" width="24" height="20" rx="6"/><circle cx="16" cy="4" r="2.8"/><g fill="#a3f3ff"><rect x="9" y="14" width="4" height="7" rx="2"/><rect x="19" y="14" width="4" height="7" rx="2"/></g></svg>单人挑战</button>
+</div>
+<p class="hint"><kbd>←</kbd><kbd>→</kbd> 选择模式　<kbd>空格</kbd> 开始对战</p>
+</div>
+</section>
+<div id="banner" aria-live="polite"></div>
+<section id="end-screen" class="hide"><h2 id="end-title"></h2><div class="choices"><p id="end-sub"></p>
+<div class="modes"><button class="play" id="rematch-btn">再来一局</button><button class="play" id="end-mode">返回主菜单</button></div></div></section>
+<footer>
+<div><strong>1P</strong> <kbd>WASD</kbd> 移动　<kbd>F</kbd> 蓄力蹦砸　<kbd>G</kbd> 满气翻滚</div>
+<div id="p2-hint"><strong>2P</strong> <kbd>↑←↓→</kbd> 移动　<kbd>K</kbd> 蓄力蹦砸　<kbd>L</kbd> 满气翻滚</div>
+</footer>
+<dialog><h2>怎么玩？</h2>
+<p>把对手挤下浮冰，先赢三局就夺冠！金圈外更滑，冲过冰缘会落水。双方同时出界，这局重来。</p>
+<p><b>雪斑 1P</b>　<kbd>WASD</kbd> 移动　<kbd>F</kbd> 蹦砸　<kbd>G</kbd> 翻滚<br><b>焦糖斑 2P</b>　<kbd>方向键</kbd> 移动　<kbd>K</kbd> 蹦砸　<kbd>L</kbd> 翻滚</p>
+<p><b>蓄力蹦砸</b>　轻按小跳，长按再松开，向前跃起，落地震开对手。蓄力时更容易被撞飞。</p>
+<p><b>满气翻滚</b>　受撞越重，攒气越快。气槽也会缓慢回复。气满变金后，朝对手转身再按翻滚，一次耗尽。小心扑空！每局气量归零。</p>
+<p>按 Esc 暂停或继续，按 H 隐藏界面。双人需共用键盘，2P 也可以用句号和斜杠键。</p>
+<button class="play">知道了</button></dialog>
+</main><script>/*GAME*/</script></body></html>

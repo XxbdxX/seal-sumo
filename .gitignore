@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.*
+.vercel/
+**/node_modules/
+work/cache/
+work/vtools/
+work/frames/
+work/review/
+work/sequence.json
+work/mix.wav
+work/movie.js
+work/soundtrack.js
+**/pack.js

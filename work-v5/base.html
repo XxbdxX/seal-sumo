@@ -1,0 +1,187 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Seal Sumo · 海豹相扑大战 V5</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+:root{
+ --pad:clamp(14px,2.4vmin,26px);
+ --glass:rgba(12,24,42,.48);
+ --glass-strong:rgba(12,24,42,.74);
+ --border:rgba(255,255,255,.18);
+ --ink:#f6faff;
+ --muted:rgba(225,238,255,.74);
+ --p1:#38bdf8;
+ --p2:#fb7185;
+ --gold:#fbbf24;
+}
+body{background:#12243b;margin:0;overflow:hidden;font-family:-apple-system,"PingFang SC","SF Pro Display","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink)}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{outline:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+.glass{
+ background:var(--glass);
+ border:1px solid var(--border);
+ backdrop-filter:blur(16px) saturate(135%);
+ -webkit-backdrop-filter:blur(16px) saturate(135%);
+ box-shadow:0 10px 30px rgba(4,12,26,.32),inset 0 1px 0 rgba(255,255,255,.16);
+}
+
+header{position:absolute;inset:var(--pad) var(--pad) auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;pointer-events:none;z-index:4;transition:opacity .28s}
+.brand{margin:0;display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 14px rgba(8,18,34,.6)}
+.brand strong{font-size:clamp(16px,2.3vmin,22px);letter-spacing:.12em;font-weight:800;background:linear-gradient(180deg,#fffef8 15%,#ffd79a 100%);-webkit-background-clip:text;color:transparent}
+.brand small{font-size:10px;letter-spacing:.22em;color:rgba(255,244,230,.72);font-weight:600;text-transform:uppercase}
+
+/* Top Center Scoreboard */
+.scoreboard{display:flex;align-items:center;gap:16px;padding:8px 18px;border-radius:999px;pointer-events:auto}
+.fighter-hud{display:flex;flex-direction:column;gap:5px;min-width:128px}
+.fighter-hud.right{align-items:flex-end}
+.fighter-row{display:flex;align-items:center;gap:8px}
+.fighter-hud.right .fighter-row{flex-direction:row-reverse}
+.badge{width:10px;height:10px;border-radius:50%;box-shadow:0 0 10px currentColor}
+.badge.p1{background:var(--p1);color:var(--p1)}
+.badge.p2{background:var(--p2);color:var(--p2)}
+.tag{font-size:13px;font-weight:700;letter-spacing:.03em;white-space:nowrap}
+.dots{display:flex;gap:5px}
+.dots i{display:block;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.26);transition:transform .24s,background .24s}
+.dots i.win{background:var(--gold);border-color:#fef08a;box-shadow:0 0 10px rgba(251,191,36,.8);transform:scale(1.18)}
+.charge-mini{width:100%;height:4px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}
+.charge-mini b{display:block;height:100%;width:0;border-radius:99px;transition:width .04s linear}
+#p1-charge b{background:linear-gradient(90deg,#38bdf8,#fde047)}
+#p2-charge b{background:linear-gradient(90deg,#fb7185,#fde047);margin-left:auto}
+.vs{font-size:12px;font-weight:900;letter-spacing:.14em;color:rgba(255,232,190,.82);padding:0 2px}
+
+nav{display:flex;justify-content:flex-end;gap:8px;pointer-events:auto}
+.round{height:38px;width:38px;display:grid;place-items:center;border-radius:50%;transition:transform .16s,background .16s}
+.round svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.round:hover{transform:translateY(-2px);background:rgba(24,44,72,.64)}
+.round:active{transform:scale(.94)}
+.round[aria-pressed="true"]#photo{background:rgba(251,191,36,.28);border-color:rgba(251,191,36,.65);color:#fde68a}
+
+/* Round Banner */
+#banner{position:absolute;top:22%;left:50%;transform:translate(-50%,-10px) scale(.92);display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;z-index:5;opacity:0;transition:opacity .22s ease,transform .22s ease;text-align:center}
+#banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+#banner strong{font-size:clamp(28px,4.8vmin,48px);font-weight:900;letter-spacing:.06em;white-space:nowrap;background:linear-gradient(180deg,#ffffff 20%,#fde68a 100%);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 6px 22px rgba(8,18,38,.75))}
+#banner span{font-size:14px;font-weight:700;letter-spacing:.18em;color:#e0f2fe;background:rgba(12,24,42,.56);border:1px solid rgba(255,255,255,.18);padding:4px 16px;border-radius:999px;backdrop-filter:blur(10px)}
+
+/* Bottom Minimal Controls Bar */
+footer{position:absolute;bottom:max(calc(var(--pad) - 4px),env(safe-area-inset-bottom));left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:center;pointer-events:none;z-index:4;transition:opacity .28s,transform .28s}
+.ctrl-pill{display:flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;font-size:12px;color:var(--muted)}
+.ctrl-pill strong{color:var(--ink);font-weight:700}
+kbd{font:700 11px/16px ui-monospace,"SF Mono",Menlo,sans-serif;padding:1px 6px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:5px;color:#fff;margin:0 1px}
+
+/* Title & Match-End Floating Cards (compact & low so both spotted seals shine clearly above!) */
+.overlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;padding-bottom:clamp(16px,3.2vh,34px);z-index:6;pointer-events:none;transition:opacity .28s ease}
+.overlay.hide{opacity:0;pointer-events:none}
+.overlay:not(.hide) .card{pointer-events:auto}
+.card{width:min(540px,92vw);padding:16px 20px 16px;border-radius:22px;background:rgba(12,24,42,.66);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px);box-shadow:0 20px 54px rgba(4,12,26,.52);text-align:center}
+.card h2{margin:0 0 4px;font-size:20px;letter-spacing:.08em;background:linear-gradient(180deg,#fff 20%,#fed7aa 100%);-webkit-background-clip:text;color:transparent}
+.card p{margin:0 0 11px;font-size:12px;color:var(--muted)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.mode-btn{padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:13px;font-weight:700;color:var(--muted);transition:all .16s}
+.mode-btn:hover{background:rgba(255,255,255,.12);color:#fff}
+.mode-btn.active{background:rgba(56,189,248,.22);border-color:rgba(125,211,252,.65);color:#fff;box-shadow:0 0 0 1px rgba(125,211,252,.25)}
+.keys-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:11px;text-align:left}
+.key-box{padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);font-size:11.5px;line-height:1.58;color:var(--muted)}
+.key-box b{display:flex;align-items:center;gap:6px;color:#fff;margin-bottom:2px;font-size:12.5px}
+.cta{width:100%;padding:10px;border-radius:14px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#2d1604;font-size:14px;font-weight:800;letter-spacing:.06em;box-shadow:0 8px 24px rgba(245,158,11,.35);transition:transform .14s,filter .14s}
+.cta:hover{transform:translateY(-1px);filter:brightness(1.06)}
+.cta:active{transform:translateY(1px)}
+.sub-btn{width:100%;margin-top:8px;padding:9px;border-radius:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);color:#e2f1ff;font-size:13px;font-weight:600}
+.sub-btn:hover{background:rgba(255,255,255,.15)}
+
+dialog,dialog *{touch-action:pan-y}
+dialog{width:min(420px,92vw);padding:24px 26px;color:#f4f9ff;border-radius:24px;border:1px solid rgba(255,255,255,.22);box-shadow:0 24px 64px rgba(4,12,26,.6);background:rgba(12,24,42,.90);backdrop-filter:blur(22px)}
+dialog::backdrop{background:rgba(6,16,30,.55);backdrop-filter:blur(6px)}
+dialog h3{margin:0 0 14px;text-align:center;font-size:18px;letter-spacing:.06em}
+dialog dl{margin:0}dialog dl div{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:9px 0;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+dialog dt{font-weight:700}dialog dd{margin:0;color:#bae6fd;text-align:right}
+dialog button{width:100%;margin-top:14px;border-radius:14px;padding:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#2d1604;font-weight:800}
+
+body.clean .brand,body.clean .scoreboard,body.clean footer,body.clean #audio,body.clean #reset,body.clean #help{opacity:0;pointer-events:none}
+body.clean footer{transform:translateY(14px)}
+
+@media(max-width:780px){
+ .brand{display:none}
+ header{grid-template-columns:1fr auto}
+ .fighter-hud{min-width:96px}
+ footer{flex-direction:column;gap:6px}
+ .keys-grid{grid-template-columns:1fr}
+}
+</style></head><body><main>
+<canvas id="view" tabindex="0" aria-label="海豹相扑大战 V5 双人对战"></canvas>
+
+<header>
+ <h1 class="brand"><strong>SEAL SUMO</strong><small>海豹相扑大战 · V5</small></h1>
+ <div class="scoreboard glass" aria-label="对局比分">
+  <div class="fighter-hud">
+   <div class="fighter-row"><span class="badge p1"></span><span class="tag">雪斑 · 1P</span><span class="dots" id="p1-dots"><i></i><i></i><i></i></span></div>
+   <div class="charge-mini" id="p1-charge"><b></b></div>
+  </div>
+  <span class="vs">VS</span>
+  <div class="fighter-hud right">
+   <div class="fighter-row"><span class="badge p2"></span><span class="tag" id="p2-tag">焦糖斑 · 2P</span><span class="dots" id="p2-dots"><i></i><i></i><i></i></span></div>
+   <div class="charge-mini" id="p2-charge"><b></b></div>
+  </div>
+ </div>
+ <nav>
+  <button class="round glass" id="photo" aria-label="纯享模式 (H)" title="纯享模式 (H)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.4"/></svg></button>
+  <button class="round glass" id="audio" aria-label="音效开关" title="音效开关" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="wave" d="M16 8q3.6 4 0 8M19 5q6 7 0 14"/></svg></button>
+  <button class="round glass" id="reset" aria-label="重新开局" title="重新开局"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 1.1 8"/></svg></button>
+  <button class="round glass" id="help" aria-label="规则与按键" title="规则与按键"><svg viewBox="0 0 24 24"><path d="M7.5 8a4.6 4.6 0 1 1 7.6 3.3C13.4 12.7 12 12.6 12 15"/><circle cx="12" cy="19.6" r=".55" fill="currentColor"/></svg></button>
+ </nav>
+</header>
+
+<div id="banner" aria-live="polite"></div>
+
+<section class="overlay" id="title-screen">
+ <div class="card">
+  <h2>海豹相扑大战</h2>
+  <p>把对手挤下浮冰掉进冰海即得 1 分，先赢 3 局夺冠！没有空气墙，别滚下海哦。</p>
+  <div class="modes">
+   <button class="mode-btn active" id="mode-2p">双人同键盘 2P</button>
+   <button class="mode-btn" id="mode-ai">单人挑战 AI</button>
+  </div>
+  <div class="keys-grid">
+   <div class="key-box">
+    <b><span class="badge p1"></span>雪斑 1P（左）</b>
+    <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 笨拙挪动</div>
+    <div><kbd>F</kbd> 轻蹦 / 长按蓄力震荡波</div>
+    <div><kbd>G</kbd> 滚球撞击（惯性大！）</div>
+   </div>
+   <div class="key-box">
+    <b><span class="badge p2"></span>焦糖斑 2P（右）</b>
+    <div><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 笨拙挪动</div>
+    <div><kbd>K</kbd>（或 <kbd>.</kbd>）轻蹦 / 蓄力震荡波</div>
+    <div><kbd>L</kbd>（或 <kbd>/</kbd>）滚球撞击</div>
+   </div>
+  </div>
+  <button class="cta" id="start-btn">开始对决 (空格 / Enter)</button>
+ </div>
+</section>
+
+<section class="overlay hide" id="end-screen">
+ <div class="card">
+  <h2 id="end-title">雪斑 P1 夺冠！</h2>
+  <p id="end-sub">最终比分 3 : 1</p>
+  <button class="cta" id="rematch-btn">再来一局 (空格 / Enter)</button>
+  <button class="sub-btn" id="end-mode">切换为单人打 AI</button>
+ </div>
+</section>
+
+<footer>
+ <div class="ctrl-pill glass"><span class="badge p1"></span><strong>1P</strong> <span><kbd>WASD</kbd> 移动 · <kbd>F</kbd> 蹦砸 · <kbd>G</kbd> 翻滚</span></div>
+ <div class="ctrl-pill glass"><span class="badge p2"></span><strong>2P</strong> <span id="p2-hint"><kbd>↑↓←→</kbd> 移动 · <kbd>K</kbd> 蹦砸 · <kbd>L</kbd> 翻滚</span></div>
+</footer>
+
+<dialog>
+ <h3>海豹相扑 · 规则与极简按键</h3>
+ <dl>
+  <div><dt>胜负规则</dt><dd>无空气墙！撞下浮冰落水即得分，五局三胜</dd></div>
+  <div><dt>1P 雪斑操作</dt><dd>WASD 移动 · F 蹦砸 · G 滚球撞击</dd></div>
+  <div><dt>2P 焦糖斑操作</dt><dd>方向键移动 · K (或 .) 蹦砸 · L (或 /) 翻滚</dd></div>
+  <div><dt>蓄力蹦砸技巧</dt><dd>按住可蓄力，落地释放冰霜震荡波震飞对手，也能跳躲翻滚</dd></div>
+  <div><dt>滚球撞击技巧</dt><dd>高动量重撞击飞！但刹不住车会一头滚进海里</dd></div>
+ </dl>
+ <button>明白，开打！</button>
+</dialog>
+</main><script>/*GAME*/</script></body></html>

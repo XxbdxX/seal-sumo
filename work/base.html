@@ -1,0 +1,104 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Seal Sumo</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+:root{--ink:#21537c;--edge:#83bcd8;--pad:clamp(16px,3.5vmin,44px)}
+body{background:#a6e0fa;margin:0;overflow:hidden;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);font-weight:700}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{cursor:default;outline:none}
+header,nav,.actions,.tips{display:flex;align-items:center}
+header{position:absolute;inset:var(--pad) var(--pad) auto;justify-content:space-between;pointer-events:none;align-items:flex-start}
+.brand{width:clamp(159px,28.5vmin,314px);filter:drop-shadow(0 5px 6px #18305242);margin:0;transform:rotate(-3deg)}
+.brand svg{width:100%;height:auto}
+nav{gap:12px;pointer-events:auto}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0;position:relative}
+button:focus-visible{outline:3px solid #ffa229;outline-offset:4px}
+.round,.actions,.stick{border:3px solid white;background:#f8fdfff2;box-shadow:0 4px 0 var(--edge),0 8px 22px #2967a835,inset 0 -3px #deeffb}
+.round{height:48px;width:48px;display:grid;place-items:center;border-radius:50%;transition:.14s}
+svg{display:block;overflow:visible}
+.round svg,.tips svg{width:23px;fill:none;stroke:currentColor;stroke-width:2.35;stroke-linecap:round;stroke-linejoin:round}
+.round:hover{transform:translateY(-2px);color:#0487d5}
+.round:active{transform:translateY(3px);box-shadow:0 1px #5786a6}
+footer{position:absolute;bottom:max(calc(var(--pad) - 1px),env(safe-area-inset-bottom));width:100%;display:flex;flex-direction:column;align-items:center;gap:11px;pointer-events:none}
+.actions{border-radius:30px;padding:7px;gap:6px;pointer-events:auto}
+.act{border-radius:21px;min-width:90px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:6px 10px 8px;transition:background .13s,transform .15s;font-size:14px;line-height:1.28;letter-spacing:.03em}
+.act:hover{background:#ddf4ff;transform:translateY(-3px)}.act.on,.act:active{background:#cdeaf7;transform:translateY(3px) scale(.96)}
+.act svg{height:43px;width:58px;transition:transform .18s}
+.act:hover svg{transform:rotate(-7deg) scale(1.1)}
+.act span{display:flex;gap:6px;align-items:center;white-space:nowrap}
+kbd{font:800 12px/18px 'Arial Rounded MT Bold',sans-serif;letter-spacing:0;min-width:20px;padding:0 4px;background:#eef7fe;border:1px solid #bad6ed;box-shadow:0 2px #bad4e5;border-radius:6px;color:#416c90;text-align:center}
+#jump{background:linear-gradient(#ffdf78,#ffbb43);box-shadow:0 3px #e68e36,inset 0 2px 1px #ffefb2;color:#77441d;min-width:122px}
+#jump kbd{background:#fff4d3;border-color:#f8c66c;box-shadow:0 2px #e8a447;color:#966321}
+#jump.on{box-shadow:inset 0 3px #de923f}
+.tips{color:#21547a;background:#eaf9ffc9;padding:5px 15px;border-radius:16px;gap:10px;font-size:13px;letter-spacing:.03em;line-height:1.5;text-shadow:0 1px 2px #fff}
+.tips svg{width:17px}.tips i{display:block;width:4px;height:4px;background:#77aace;border-radius:50%;margin:0 5px}
+#charge{position:absolute;top:13%;left:50%;transform:translateX(-50%);background:white;border-radius:20px;height:18px;padding:3px;width:174px;box-shadow:0 3px 0 #588db9aa;opacity:0;transition:opacity .12s;pointer-events:none}
+#charge b{display:block;border-radius:12px;height:100%;background:linear-gradient(90deg,#ffc239,#ff8533);width:0}
+dialog,dialog *{touch-action:pan-y}dialog{width:min(385px,90vw);max-height:90dvh;padding:24px 28px;color:var(--ink);border-radius:32px;border:4px solid white;box-shadow:0 7px 0 #83bcd8,0 18px 45px #18446544;background:#f3fbff;touch-action:pan-y}
+dialog::backdrop{background:#0e46614a;backdrop-filter:blur(5px)}
+dialog h2{text-align:center;margin:4px 0 19px;font-size:22px}dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;font-size:14px;margin:11px 0}dd{margin:0;color:#417ba1}dialog button{width:100%;margin-top:12px;border-radius:18px;padding:11px;background:#ffcb58;box-shadow:0 4px #e0973b;color:#71451e}
+.stick{display:none;pointer-events:auto}#touch{display:none}
+@media(max-width:700px),(max-height:590px),(pointer:coarse){
+ .brand{transform:rotate(-5deg) scale(.84);transform-origin:0 0}nav{gap:8px}.round{height:37px;width:37px;border-width:2px}.round svg{width:19px}
+ .actions{padding:5px;gap:2px;border-radius:23px}.act{min-width:53px;padding:4px 5px;font-size:12px;border-radius:15px}.act svg{width:44px;height:33px}#jump{min-width:62px}.act kbd{display:none}
+ .tips{display:none}footer{gap:9px;bottom:max(18px,env(safe-area-inset-bottom))}#touch{display:block;font-size:12px;color:#245073;background:#effbffed;border-radius:20px;padding:4px 14px}
+ .stick{display:grid;place-items:center;position:absolute;left:5vw;bottom:138px;width:78px;height:78px;border-radius:50%;background:#e5f8ff9e}.stick b{background:#fff;width:41px;height:41px;box-shadow:0 3px #71a8cc;border-radius:50%;display:grid;place-items:center;font-size:21px}
+}
+@media (max-height:590px){footer{align-items:flex-end;right:3vw;width:auto}.stick{bottom:18px;left:3vw}#touch{display:none}.actions{zoom:.92}header{top:12px}}
+@media(max-width:360px){.actions{zoom:.86}nav{gap:5px}.brand{transform:scale(.72) rotate(-5deg)}}
+
+:root{--ink:#243f5b;--edge:#607d99;--pad:clamp(15px,3vmin,32px)}
+.round,.actions,.stick{background:#fffaf0f7;box-shadow:0 4px 0 #67788c,0 8px 19px #08274252,inset 0 -3px #e4e3dc}
+.round{width:43px;height:43px}
+.actions{border-radius:26px}
+.tips{background:#0e2c49cb;color:#fffcf1;font-weight:600;text-shadow:none;padding:5px 17px}
+.tips i{background:#a8cad9}
+#touch{background:#153751cf;color:white}
+@media(max-width:700px),(max-height:590px),(pointer:coarse){.round{width:36px;height:36px}.brand{width:169px}.actions{border-radius:23px}}
+@media(max-height:690px) and (min-height:591px) and (min-width:701px){footer{zoom:.88}}
+@media(max-height:450px){footer{zoom:.84}.brand{width:145px}}
+</style></head><body><main>
+<canvas id="view" tabindex="0" aria-label="Seal Sumo，点击海豹戳一戳"></canvas>
+<header><h1 class="brand"><svg viewBox="0 0 335 80" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seal Sumo">
+<defs>
+<linearGradient id="gold" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="#ffed95"/><stop offset="1" stop-color="#ff9939"/></linearGradient>
+<linearGradient id="snow" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="#fffef3"/><stop offset="1" stop-color="#b7efff"/></linearGradient>
+<path id="S" d="M32 5Q20 -2 9 2Q-3 6 1 20Q3 27 17 31Q24 34 18 37Q13 39 4 33L0 43Q12 52 25 47Q37 42 33 29Q31 21 18 18Q9 14 15 12Q20 10 28 15Z"/>
+<g id="a" fill-rule="evenodd">
+<use href="#S" transform="translate(6 13) rotate(-6)"/>
+<path d="M47 9L77 8L77 19H60V26H73V36H60V43H77V54L47 55Z"/>
+<path d="M80 54L92 7H111L124 54H110L108 46H96L94 54ZM98 36H106L102 17Z"/>
+<path d="M127 6H141V41H155V53H127Z"/>
+</g>
+<g id="b" fill-rule="evenodd">
+<use href="#S" transform="translate(166 6)"/>
+<path d="M204 7H218V37Q218 46 223 45Q229 45 229 37V8H242V38Q242 57 223 57Q204 57 204 38Z"/>
+<path d="M246 57L248 10H263L270 29L278 11H292L293 58H280L279 34L272 50H267L260 33L259 57Z" transform="translate(-2 -1)"/>
+<path d="M313 12C337 12 337 61 313 61S289 12 313 12ZM313 24C306 24 306 49 313 49S320 24 313 24Z"/>
+</g>
+<g id="letters"><use href="#a"/><use href="#b"/></g>
+</defs>
+<g stroke-linejoin="round" transform="translate(1 4)">
+<use href="#letters" stroke="#143453" stroke-width="13" transform="translate(0 5)"/>
+<use href="#letters" stroke="#153652" stroke-width="12"/>
+<use href="#a" fill="url(#snow)" stroke="#fff" stroke-width="1.7"/>
+<use href="#b" fill="url(#gold)" stroke="#ffedab" stroke-width="1.55"/>
+</g></svg>
+</h1><nav>
+<button class="round" id="audio" aria-label="音效开关" title="音效开关" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="wave" d="M16 8q3.6 4 0 8M19 5q6 7 0 14"/></svg></button>
+<button class="round" id="home" aria-label="回到起点" title="回到起点"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 1.1 8"/></svg></button>
+<button class="round" id="help" aria-label="怎么玩" title="怎么玩"><svg viewBox="0 0 24 24"><path d="M7.5 8a4.6 4.6 0 1 1 7.6 3.3C13.4 12.7 12 12.6 12 15"/><circle cx="12" cy="19.6" r=".55" fill="currentColor"/></svg></button>
+</nav></header>
+<div id="charge"><b></b></div><div class="stick" aria-label="方向摇杆"><b>✥</b></div>
+<footer><div class="tips"><svg viewBox="0 0 24 24"><path d="M9 20h6m-3-3v3M3 5h18v11H3zM8 10h.1m3.9 0h.1m3.9 0h.1"/></svg>WASD / 方向键移动<i></i><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg>轻点海豹<i></i>长按空格蓄力</div><div id="touch">拨动摇杆移动 · 按住蹦跳蓄力 · 点海豹戳一戳</div><div class="actions"></div></footer>
+<dialog><h2>海豹游乐场</h2><dl>
+<div><dt>移动</dt><dd>WASD / 方向键 / 摇杆</dd></div>
+<div><dt>小蹦一下</dt><dd>轻按空格</dd></div>
+<div><dt>蓄力弹射</dt><dd>按住空格，松开发射</dd></div>
+<div><dt>闪身</dt><dd>Shift</dd></div>
+<div><dt>拍肚皮 / 鼓掌 / 翻滚</dt><dd>Q / E / R</dd></div>
+<div><dt>选翻滚方向</dt><dd>按住 A 或 D 再按 R</dd></div>
+<div><dt>戳脸和肚皮</dt><dd>直接点它，试试连戳</dd></div>
+
+<div><dt>回到起点</dt><dd>点右上角的回转箭头</dd></div>
+</dl><button>继续玩</button></dialog>
+</main><script>/*GAME*/</script></body></html>

@@ -1,0 +1,25 @@
+<svg viewBox="0 0 335 80" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Seal Sumo">
+<defs>
+<linearGradient id="gold" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="#ffed95"/><stop offset="1" stop-color="#ff9939"/></linearGradient>
+<linearGradient id="snow" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="#fffef3"/><stop offset="1" stop-color="#b7efff"/></linearGradient>
+<path id="S" d="M32 5Q20 -2 9 2Q-3 6 1 20Q3 27 17 31Q24 34 18 37Q13 39 4 33L0 43Q12 52 25 47Q37 42 33 29Q31 21 18 18Q9 14 15 12Q20 10 28 15Z"/>
+<g id="a" fill-rule="evenodd">
+<use href="#S" transform="translate(6 13) rotate(-6)"/>
+<path d="M47 9L77 8L77 19H60V26H73V36H60V43H77V54L47 55Z"/>
+<path d="M80 54L92 7H111L124 54H110L108 46H96L94 54ZM98 36H106L102 17Z"/>
+<path d="M127 6H141V41H155V53H127Z"/>
+</g>
+<g id="b" fill-rule="evenodd">
+<use href="#S" transform="translate(166 6)"/>
+<path d="M204 7H218V37Q218 46 223 45Q229 45 229 37V8H242V38Q242 57 223 57Q204 57 204 38Z"/>
+<path d="M246 57L248 10H263L270 29L278 11H292L293 58H280L279 34L272 50H267L260 33L259 57Z" transform="translate(-2 -1)"/>
+<path d="M313 12C337 12 337 61 313 61S289 12 313 12ZM313 24C306 24 306 49 313 49S320 24 313 24Z"/>
+</g>
+<g id="letters"><use href="#a"/><use href="#b"/></g>
+</defs>
+<g stroke-linejoin="round" transform="translate(1 4)">
+<use href="#letters" stroke="#143453" stroke-width="13" transform="translate(0 5)"/>
+<use href="#letters" stroke="#153652" stroke-width="12"/>
+<use href="#a" fill="url(#snow)" stroke="#fff" stroke-width="1.7"/>
+<use href="#b" fill="url(#gold)" stroke="#ffedab" stroke-width="1.55"/>
+</g></svg>

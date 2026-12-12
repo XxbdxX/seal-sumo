@@ -1,0 +1,37 @@
+from pathlib import Path
+p=Path('locomotion.mjs')
+s=Path('locomotion-A.mjs').read_text().replace('1.12+.077*d','1.035+.081*d')
+s=s.replace('let endZ=clamp(-.52*z+(z>0?-.48:.48),-rz*.65,rz*.65)','''let away=(z>=-.21)?1:-1
+   let endZ=-away*rz*.76''')
+s=s.replace('this.axis.set(dz/d,0,-dx/d)','''// Driving with the trailing paddle gives the roll a bias across the glide.
+   const oblique=clamp(Math.atan2(abs(dz),abs(dx))+.21,.692,.904)
+   this.axis.set(-away*sin(oblique),0,-sign*cos(oblique))''')
+s=s.replace('dx,dz,d,sign,start','dx,dz,d,sign,away,oblique,start')
+s=s.replace('const wind=ease(t/.18)*(1-ease((t-.18)/.19))','const wind=ease(t/.094)*(1-ease((t-.094)/.128))')
+s=s.replace('const draw=ease(t/.25)*(1-ease((t-.742)/.245))','const draw=ease((t-.119)/.192)*(1-ease((t-.743)/.235))')
+s=s.replace('const yaw=atan2(r.dx,r.dz)-r.sign*(PI/2+.49)','''const lift=r.away>0?t:1-t
+   const swivel=.89-.71*ease((lift-.518)/.226)
+   const yaw=r.sign*r.away*(r.oblique-swivel)''')
+s=s.replace('ease(t/.32)),.07*r.sign,ease((t-.71)/.29)','ease(t/.264)),.13*r.sign,ease((t-.775)/.225)')
+s=s.replace('this.load=wind*.133','this.load=wind*.204')
+s=s.replace('this.impulse(.8)','this.impulse(1.37)')
+s=s.replace('tuck*(.382+.149*cos(a*2-.47))','tuck*(.456+.192*cos(a*2-.47))')
+s=s.replace('const p=fraction(theta),travel=(p-fraction(prevA))/dt','''const p=fraction(theta),travel=(p-fraction(prevA))/dt''')
+s=s.replace("mix(width,.838,tuck),mix(height,1.046,tuck),mix(.93*powBound(.858/height,.23),.956,tuck)","mix(width,.802,tuck),mix(height,.982,tuck),mix(.93*powBound(.858/height,.23),.94,tuck)")
+s=s.replace('this.v=3.74+2.87*this.jump','this.v=4.18+2.98*this.jump')
+s=s.replace("this.load=wind*.204","this.load=wind*.204")
+s=s.replace('const damp=r?17.6:13','const damp=r?16.8:11.18')
+s=s.replace('this.dripV+=dt*(-253*this.drip-10.6*this.dripV)','this.dripV+=dt*(-272*this.drip-10.8*this.dripV)')
+p.write_text(s)
+p=Path('game.js');s=Path('game-A.js').read_text().replace('.584*gather+.18*drip+.14*gather*sin(angle*2+s)', '.98*gather+.18*drip+.16*gather*sin(angle*2+s)')
+s=s.replace('M[\'tail\'+s].rotation.x=',"""M['tail'+s].scale.z=1-.395*gather
+   M['tail'+s].position.z=-.944+.109*gather
+   M['tail'+s].rotation.x=""")
+s=s.replace('const tuck=clamp(gather*(1.08+.21*leading*cos(angle-.41)))','''const tuck=clamp(gather*(1.08+.21*leading*cos(angle-.41)))''')
+s=s.replace('1.287+.092*sin(angle+s)','1.318+.113*sin(angle+s)')
+s=s.replace('endY+=tuck*(.531+.142*leading*cos(angle)-endY)','endY+=tuck*(.531+.204*leading*cos(angle)-endY)')
+s=s.replace('let sleepy=max(close,clamp((effort-.19)*3),clamp(1-poked*5),landing*1.21,tap*.86,gather)','let sleepy=max(close,clamp((effort-.19)*3),clamp(1-poked*5),landing*1.34,tap*.86,gather,body.busy?.91*clamp((body.trick.t-.072)*10)*clamp((1.014-body.trick.t)*17):0)')
+p.write_text(s)
+p=Path('preview.py')
+s=p.read_text().replace('object-fit:contain','object-fit:contain;width:100vw;height:100vh').replace("Path('sheet.html')","Path('review/sheet.html')").replace("if(mode=='left'){x=2.32;face=1.5}","if(mode=='left'){x=2.16;face=1.5;z=-1.06}")
+p.write_text(s)

@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Seal Sumo · V4</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+:root{
+ --pad:clamp(14px,2.8vmin,30px);
+ --glass:rgba(14,26,44,.42);
+ --glass-hover:rgba(24,44,72,.58);
+ --border:rgba(255,255,255,.18);
+ --ink:#f5f9ff;
+ --muted:rgba(226,240,255,.72);
+ --gold:#fbbf24;
+}
+body{background:#12243b;margin:0;overflow:hidden;font-family:-apple-system,"PingFang SC","SF Pro Display","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink)}
+canvas,main{position:fixed;inset:0;width:100%;height:100%;display:block}
+canvas{cursor:pointer;outline:none}
+header,nav,.actions,.tips{display:flex;align-items:center}
+header{position:absolute;inset:var(--pad) var(--pad) auto;justify-content:space-between;pointer-events:none;z-index:2;transition:opacity .28s ease}
+.brand{margin:0;display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 14px rgba(8,18,34,.55)}
+.brand strong{font-size:clamp(18px,2.6vmin,26px);letter-spacing:.12em;font-weight:800;background:linear-gradient(180deg,#fffef8 15%,#ffd79a 100%);-webkit-background-clip:text;color:transparent}
+.brand small{font-size:11px;letter-spacing:.26em;color:rgba(255,244,230,.72);font-weight:600;text-transform:uppercase}
+nav{gap:9px;pointer-events:auto}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none;padding:0;position:relative}
+button:focus-visible{outline:2px solid #fbbf24;outline-offset:3px}
+.round,.actions,.stick,.tips{
+ background:var(--glass);
+ border:1px solid var(--border);
+ backdrop-filter:blur(16px) saturate(135%);
+ -webkit-backdrop-filter:blur(16px) saturate(135%);
+ box-shadow:0 8px 28px rgba(4,12,26,.28),inset 0 1px 0 rgba(255,255,255,.16);
+}
+.round{height:40px;width:40px;display:grid;place-items:center;border-radius:50%;transition:transform .16s,background .16s,border-color .16s}
+svg{display:block;overflow:visible}
+.round svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.round:hover{transform:translateY(-2px);background:var(--glass-hover);border-color:rgba(255,255,255,.34)}
+.round:active{transform:translateY(1px) scale(.95)}
+.round[aria-pressed="true"]#photo{background:rgba(251,191,36,.28);border-color:rgba(251,191,36,.65);color:#fde68a}
+
+footer{position:absolute;bottom:max(calc(var(--pad) - 2px),env(safe-area-inset-bottom));width:100%;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;z-index:2;transition:opacity .28s ease,transform .28s ease}
+.actions{border-radius:999px;padding:6px;gap:4px;pointer-events:auto}
+.act{border-radius:999px;min-width:86px;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;transition:background .15s,transform .15s,box-shadow .15s;font-size:13px;font-weight:600;letter-spacing:.02em;color:var(--ink)}
+.act svg{width:18px;height:18px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.act:hover{background:rgba(255,255,255,.13);transform:translateY(-1px)}
+.act.on,.act:active{background:rgba(255,255,255,.22);transform:translateY(1px) scale(.96)}
+.act span{display:flex;gap:5px;align-items:center;white-space:nowrap}
+kbd{font:700 10px/15px ui-monospace,"SF Mono",Menlo,sans-serif;padding:1px 5px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:5px;color:var(--muted)}
+#jump{background:linear-gradient(135deg,rgba(251,191,36,.34),rgba(245,158,11,.24));border:1px solid rgba(253,224,71,.36);min-width:104px}
+#jump:hover{background:linear-gradient(135deg,rgba(251,191,36,.46),rgba(245,158,11,.34))}
+#jump.on{background:linear-gradient(135deg,rgba(251,191,36,.58),rgba(245,158,11,.46))}
+
+.tips{border-radius:999px;padding:5px 16px;gap:10px;font-size:12px;color:var(--muted);letter-spacing:.02em}
+.tips i{display:block;width:3px;height:3px;background:rgba(255,255,255,.35);border-radius:50%}
+
+#charge{position:absolute;top:14%;left:50%;transform:translateX(-50%);background:rgba(12,24,42,.56);border:1px solid rgba(255,255,255,.26);backdrop-filter:blur(10px);border-radius:999px;height:12px;padding:2px;width:164px;box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;transition:opacity .12s;pointer-events:none;z-index:2}
+#charge b{display:block;border-radius:999px;height:100%;background:linear-gradient(90deg,#fde047,#fb923c);box-shadow:0 0 12px rgba(251,146,60,.65);width:0}
+
+dialog,dialog *{touch-action:pan-y}
+dialog{width:min(380px,90vw);max-height:90dvh;padding:24px 26px;color:#f4f9ff;border-radius:24px;border:1px solid rgba(255,255,255,.2);box-shadow:0 24px 64px rgba(4,12,26,.55);background:rgba(15,28,48,.86);backdrop-filter:blur(22px)}
+dialog::backdrop{background:rgba(6,16,30,.52);backdrop-filter:blur(6px)}
+dialog h2{text-align:center;margin:0 0 18px;font-size:19px;letter-spacing:.08em}
+dl{margin:0}dl div{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin:10px 0;padding-bottom:8px;border-bottom:1px solid rgba(255,255,255,.08)}
+dt{color:rgba(240,248,255,.92);font-weight:600}dd{margin:0;color:#bae6fd}
+dialog button{width:100%;margin-top:14px;border-radius:14px;padding:10px;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#2d1a04;font-weight:700;font-size:14px}
+
+.stick{display:none;pointer-events:auto}#touch{display:none}
+body.clean .brand,body.clean footer,body.clean #audio,body.clean #home,body.clean #help,body.clean .stick{opacity:0;pointer-events:none}
+body.clean footer{transform:translateY(14px)}
+
+@media(max-width:740px),(max-height:590px),(pointer:coarse){
+ .round{height:36px;width:36px}.round svg{width:17px;height:17px}
+ .actions{padding:4px;gap:2px}.act{min-width:56px;padding:7px 9px;font-size:12px;flex-direction:column;gap:3px}.act kbd{display:none}#jump{min-width:66px}
+ .tips{display:none}footer{gap:8px;bottom:max(14px,env(safe-area-inset-bottom))}
+ #touch{display:block;font-size:11px;color:var(--muted);background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(12px);border-radius:999px;padding:4px 12px}
+ .stick{display:grid;place-items:center;position:absolute;left:4.5vw;bottom:118px;width:74px;height:74px;border-radius:50%;z-index:2}
+ .stick b{background:rgba(255,255,255,.88);color:#173252;width:38px;height:38px;box-shadow:0 4px 12px rgba(0,0,0,.22);border-radius:50%;display:grid;place-items:center;font-size:18px}
+}
+@media(max-height:590px){footer{align-items:flex-end;right:3vw;width:auto}.stick{bottom:16px;left:3vw}#touch{display:none}}
+</style></head><body><main>
+<canvas id="view" tabindex="0" aria-label="Seal Sumo V4，点击海豹戳一戳"></canvas>
+<header>
+ <h1 class="brand"><strong>SEAL SUMO</strong><small>Arctic Bay · V4 3A Showcase</small></h1>
+ <nav>
+  <button class="round" id="photo" aria-label="纯享模式 (H)" title="纯享模式 (H)" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z"/><circle cx="12" cy="14" r="3.4"/></svg></button>
+  <button class="round" id="audio" aria-label="音效开关" title="音效开关" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z" fill="currentColor"/><path id="wave" d="M16 8q3.6 4 0 8M19 5q6 7 0 14"/></svg></button>
+  <button class="round" id="home" aria-label="回到起点" title="回到起点"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 9a9 9 0 1 1 1.1 8"/></svg></button>
+  <button class="round" id="help" aria-label="操作说明" title="操作说明"><svg viewBox="0 0 24 24"><path d="M7.5 8a4.6 4.6 0 1 1 7.6 3.3C13.4 12.7 12 12.6 12 15"/><circle cx="12" cy="19.6" r=".55" fill="currentColor"/></svg></button>
+ </nav>
+</header>
+<div id="charge"><b></b></div>
+<div class="stick" aria-label="方向摇杆"><b>✥</b></div>
+<footer>
+ <div class="tips">WASD / 方向键移动<i></i>轻点海豹戳一戳<i></i>长按空格蓄力砸冰激浪<i></i>按 H 纯享视角</div>
+ <div id="touch">摇杆移动 · 长按蹦跳蓄力砸冰 · 点海豹戳一戳</div>
+ <div class="actions"></div>
+</footer>
+<dialog>
+ <h2>海豹相扑 · 操作指南</h2>
+ <dl>
+  <div><dt>移动与踩浪</dt><dd>WASD / 方向键 / 摇杆</dd></div>
+  <div><dt>小蹦 / 蓄力大跳砸冰</dt><dd>轻按或长按 空格</dd></div>
+  <div><dt>侧步闪身</dt><dd>Shift</dd></div>
+  <div><dt>拍肚皮 / 鼓掌 / 翻滚</dt><dd>Q / E / R</dd></div>
+  <div><dt>定向翻滚</dt><dd>按住 A 或 D 再按 R</dd></div>
+  <div><dt>戳脸和肚皮</dt><dd>直接点击海豹（支持连戳）</dd></div>
+  <div><dt>纯享无 UI 视角</dt><dd>按 H 或点右上角相机图标</dd></div>
+ </dl>
+ <button>继续体验</button>
+</dialog>
+</main><script>/*GAME*/</script></body></html>
